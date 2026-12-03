@@ -55,8 +55,27 @@ Licensed under the Universal Permissive License v 1.0 as shown at https://oss.or
 
     <artifactId>spring-cloud-oci-samples</artifactId>
 
+    <properties>
+        <tomcat.version>11.0.29</tomcat.version>
+    </properties>
+
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-core</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-el</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-websocket</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
             <dependency>
                 <groupId>com.oracle.cloud.spring.sample.common</groupId>
                 <artifactId>spring-cloud-oci-common-samples-utils</artifactId>
