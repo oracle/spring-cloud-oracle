@@ -12,10 +12,6 @@ List of upcoming and historic changes to Spring Cloud Oracle.
 
 #### Next, TBD
 
-#### Documentation
-
-- Refreshed website dependencies to patch security vulnerabilities and removed obsolete dependency overrides; documented remaining upstream audit findings
-
 #### Database Starters
 
 - Replaced the legacy Oracle JDBC OpenTelemetry provider with the Oracle JDBC observability provider in the OpenTelemetry starter
