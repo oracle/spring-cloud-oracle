@@ -48,9 +48,9 @@
         <oracle-database.version>23.26.4.0.0</oracle-database.version>
         <oracle.database.security.version>21.24.0.0</oracle.database.security.version>
         <aqapi-jakarta.version>23.9.0.0</aqapi-jakarta.version>
-        <org.springframework.cloud.version>5.0.5</org.springframework.cloud.version>
-        <spring.boot.version>4.1.3</spring.boot.version>
-        <spring.framework.version>7.0.11</spring.framework.version>
+        <org.springframework.cloud.version>5.1.0</org.springframework.cloud.version>
+        <spring.boot.version>4.2.0</spring.boot.version>
+        <spring.framework.version>7.1.0</spring.framework.version>
         <testcontainers.version>2.0.5</testcontainers.version>
 		<oracle-spring-boot-testcontainers.version>26.3.0</oracle-spring-boot-testcontainers.version>
         <jackson.version>3.2.4</jackson.version>
@@ -140,7 +140,6 @@
         <dependency>
             <groupId>org.springframework.integration</groupId>
             <artifactId>spring-integration-jms</artifactId>
-            <version>7.1.2</version>
         </dependency>
         <dependency>
             <groupId>jakarta.jms</groupId>
