@@ -20,6 +20,7 @@ List of upcoming and historic changes to Spring Cloud Oracle.
 
 #### Spring Cloud Stream Binder for TxEventQ
 
+- Fixed the deploy script to skip integration tests as well as unit tests
 - Updated third-party dependencies
 
 #### Spring AI Oracle

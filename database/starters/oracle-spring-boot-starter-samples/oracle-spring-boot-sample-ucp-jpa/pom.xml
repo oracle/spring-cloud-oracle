@@ -8,12 +8,12 @@
     <parent>
         <artifactId>oracle-spring-boot-starter-samples</artifactId>
         <groupId>com.oracle.database.spring</groupId>
-        <version>26.3.0</version>
+        <version>26.4.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>oracle-spring-boot-sample-ucp-jpa</artifactId>
-    <version>26.3.0</version>
+    <version>26.4.0</version>
 
     <properties>
         <protobuf-java.version>4.34.0</protobuf-java.version>
