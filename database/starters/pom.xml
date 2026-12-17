@@ -95,6 +95,8 @@
     <yasson.version>3.0.5</yasson.version>
 
     <build-helper-maven-plugin.version>3.6.1</build-helper-maven-plugin.version>
+    <dependency-only-starter>false</dependency-only-starter>
+    <starter-javadoc-jar-phase>none</starter-javadoc-jar-phase>
     <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
     <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
     <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
@@ -339,9 +341,30 @@
           <execution>
             <phase>deploy</phase>
             <id>attach-javadocs</id>
+            <configuration>
+              <skip>${dependency-only-starter}</skip>
+            </configuration>
             <goals>
               <goal>jar</goal>
             </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>attach-starter-javadoc</id>
+            <phase>${starter-javadoc-jar-phase}</phase>
+            <goals>
+              <goal>jar</goal>
+            </goals>
+            <configuration>
+              <classifier>javadoc</classifier>
+              <!-- Dependency-only starters have no API documentation to package. -->
+              <classesDirectory>${project.build.directory}/starter-javadoc</classesDirectory>
+            </configuration>
           </execution>
         </executions>
       </plugin>
@@ -353,6 +376,9 @@
           <execution>
             <phase>deploy</phase>
             <id>attach-sources</id>
+            <configuration>
+              <includePom>${dependency-only-starter}</includePom>
+            </configuration>
             <goals>
               <goal>jar</goal>
             </goals>
