@@ -14,6 +14,7 @@ List of upcoming and historic changes to Spring Cloud Oracle.
 
 #### Database Starters
 
+- Published sources and Javadoc JARs for the JSON Collections, OKafka, Spatial, and Wallet starters
 - Replaced the legacy Oracle JDBC OpenTelemetry provider with the Oracle JDBC observability provider in the OpenTelemetry starter
 - Defaulted the UCP starter's JDBC session program to `SPRING_CLOUD_ORACLE`, preserving explicitly configured connection properties
 - Updated third-party dependencies
@@ -25,10 +26,12 @@ List of upcoming and historic changes to Spring Cloud Oracle.
 
 #### Spring AI Oracle
 
+- Published sources and Javadoc JARs for the Oracle model starter
 - Updated third-party dependencies
 
 #### Spring Cloud OCI
 
+- Published sources and Javadoc JARs for the dependency-only OCI starters
 - Updated third-party dependencies
 
 #### 2.0.4, September 21st, 2026

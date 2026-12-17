@@ -60,6 +60,8 @@ Licensed under the Universal Permissive License v 1.0 as shown at https://oss.or
 
     <properties>
         <cyclonedx.version>2.9.3</cyclonedx.version>
+        <dependency-only-starter>false</dependency-only-starter>
+        <starter-javadoc-jar-phase>none</starter-javadoc-jar-phase>
         <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
         <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
         <spotbugs-maven-plugin.version>4.10.5.0</spotbugs-maven-plugin.version>
@@ -194,9 +196,31 @@ Licensed under the Universal Permissive License v 1.0 as shown at https://oss.or
                     <execution>
                         <phase>deploy</phase>
                         <id>attach-javadocs</id>
+                        <configuration>
+                            <skip>${dependency-only-starter}</skip>
+                        </configuration>
                         <goals>
                             <goal>jar</goal>
                         </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.2</version>
+                <executions>
+                    <execution>
+                        <id>attach-starter-javadoc</id>
+                        <phase>${starter-javadoc-jar-phase}</phase>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                        <configuration>
+                            <classifier>javadoc</classifier>
+                            <!-- Dependency-only starters have no API documentation to package. -->
+                            <classesDirectory>${project.build.directory}/starter-javadoc</classesDirectory>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
@@ -208,6 +232,9 @@ Licensed under the Universal Permissive License v 1.0 as shown at https://oss.or
                     <execution>
                         <phase>deploy</phase>
                         <id>attach-sources</id>
+                        <configuration>
+                            <includePom>${dependency-only-starter}</includePom>
+                        </configuration>
                         <goals>
                             <goal>jar</goal>
                         </goals>

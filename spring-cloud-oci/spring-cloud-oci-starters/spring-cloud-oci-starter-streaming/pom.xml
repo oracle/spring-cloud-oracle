@@ -45,6 +45,11 @@ Licensed under the Universal Permissive License v 1.0 as shown at https://oss.or
 		<connection>scm:git:https://github.com/oracle/spring-cloud-oracle.git</connection>
 		<developerConnection>scm:git:git@github.com:oracle/spring-cloud-oracle.git</developerConnection>
 	</scm>
+	<properties>
+		<dependency-only-starter>true</dependency-only-starter>
+		<starter-javadoc-jar-phase>package</starter-javadoc-jar-phase>
+	</properties>
+
 	<dependencies>
 		<dependency>
 			<groupId>com.oracle.cloud.spring</groupId>
