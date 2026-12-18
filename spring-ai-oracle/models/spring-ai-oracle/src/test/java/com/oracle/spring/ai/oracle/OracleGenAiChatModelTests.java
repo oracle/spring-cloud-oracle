@@ -52,6 +52,9 @@ import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationHandler;
 import io.micrometer.observation.ObservationRegistry;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
@@ -490,9 +493,7 @@ class OracleGenAiChatModelTests {
 
         assertThat(response.getResult().getOutput().getText()).isEqualTo("The weather is 55 degrees.");
         assertThat(client.requests()).hasSize(2);
-        GenericChatRequest secondRequest = (GenericChatRequest) client.requests().get(1).getChatDetails().getChatRequest();
-        assertThat(secondRequest.getMessages())
-                .anySatisfy(message -> assertThat(message).isInstanceOf(ToolMessage.class));
+        assertWeatherToolReplay(client.requests().get(1));
     }
 
     @Test
@@ -730,7 +731,7 @@ class OracleGenAiChatModelTests {
         OracleGenAiChatOptions options = defaultOptions();
         options.setToolCallbacks(List.of(tool("weather", true)));
         CapturingGenerativeAiInference client = new CapturingGenerativeAiInference(
-                streamResponse(sseStream(genericTextEvent("checking"), genericToolCallEvent())));
+                streamResponse(sseStream(genericTextEvent("checking"), genericToolCallEvent("FUNCTION"))));
 
         List<ChatResponse> responses = stream(model(client, options),
                 "What is the weather in Seattle?");
@@ -741,12 +742,25 @@ class OracleGenAiChatModelTests {
         assertThat(client.requests()).hasSize(1);
     }
 
-    @Test
-    void executesStreamingToolCallsAndStreamsFinalModelResponse() {
+    @ParameterizedTest
+    @CsvSource({"FUNCTION, function", "function, function", "custom, custom"})
+    void normalizesOnlyStreamedFunctionToolCallTypes(String type, String expectedType) {
+        ChatResponse response = new ChatStreamResponseConverter()
+                .toChatResponses(streamResponse(sseStream(genericToolCallEvent(type))))
+                .blockFirst(Duration.ofSeconds(5));
+
+        assertThat(response.getResult().getOutput().getToolCalls())
+                .extracting(AssistantMessage.ToolCall::type)
+                .containsExactly(expectedType);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"FUNCTION", "function"})
+    void executesStreamingToolCallsAndStreamsFinalModelResponse(String type) {
         OracleGenAiChatOptions options = defaultOptions();
         options.setToolCallbacks(List.of(tool("weather", false)));
         CapturingGenerativeAiInference client = new CapturingGenerativeAiInference(
-                streamResponse(sseStream(genericTextEvent("checking"), genericToolCallEvent())),
+                streamResponse(sseStream(genericTextEvent("checking"), genericToolCallEvent(type))),
                 streamResponse(sseStream(genericTextEvent("The weather "), genericTextEvent("is 55 degrees."))));
 
         List<ChatResponse> responses = stream(model(client, options),
@@ -756,9 +770,7 @@ class OracleGenAiChatModelTests {
                 .extracting(response -> response.getResult().getOutput().getText())
                 .containsExactly("The weather ", "is 55 degrees.");
         assertThat(client.requests()).hasSize(2);
-        GenericChatRequest secondRequest = (GenericChatRequest) client.requests().get(1).getChatDetails().getChatRequest();
-        assertThat(secondRequest.getMessages())
-                .anySatisfy(message -> assertThat(message).isInstanceOf(ToolMessage.class));
+        assertWeatherToolReplay(client.requests().get(1));
     }
 
     @Test
@@ -992,10 +1004,21 @@ class OracleGenAiChatModelTests {
                 """.formatted(text);
     }
 
-    private static String genericToolCallEvent() {
+    private static void assertWeatherToolReplay(ChatRequest request) {
+        GenericChatRequest replay = (GenericChatRequest) request.getChatDetails().getChatRequest();
+        assertThat(replay.getMessages()).hasSize(3);
+        var assistant = (com.oracle.bmc.generativeaiinference.model.AssistantMessage) replay.getMessages().get(1);
+        assertThat(assistant.getToolCalls()).singleElement()
+                .isInstanceOfSatisfying(FunctionCall.class, call -> assertThat(call.getId()).isEqualTo("call-1"));
+        ToolMessage result = (ToolMessage) replay.getMessages().get(2);
+        assertThat(result.getToolCallId()).isEqualTo("call-1");
+        assertThat(genericMessageText(result)).isEqualTo("{\"temp\":55}");
+    }
+
+    private static String genericToolCallEvent(String type) {
         return """
-                {"modelId":"model","chatResponse":{"choices":[{"message":{"toolCalls":[{"id":"call-1","type":"function","name":"weather","arguments":"{\\\"city\\\":\\\"Seattle\\\"}"}]},"finishReason":"tool_calls"}]}}
-                """;
+                {"modelId":"model","chatResponse":{"choices":[{"message":{"toolCalls":[{"id":"call-1","type":"%s","name":"weather","arguments":"{\\\"city\\\":\\\"Seattle\\\"}"}]},"finishReason":"tool_calls"}]}}
+                """.formatted(type);
     }
 
     private static String legacyCohereMessageText(CohereMessage message) {

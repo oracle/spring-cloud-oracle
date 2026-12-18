@@ -156,6 +156,8 @@ Spring AI Oracle supports Spring AI tool calling for OCI `GENERIC` and `COHERE_V
 
 Synchronous and streaming calls use the same internal tool execution semantics. When a streaming response contains tool calls and internal tool execution is enabled, the provider buffers the tool-call stream and emits only the direct tool result or the final model response after tool execution.
 
+Spring AI Oracle maps OCI's `FUNCTION` tool call type to Spring AI's `function` in both synchronous and streaming responses. This lets the model reuse the assistant's tool call when it sends the tool result back to OCI.
+
 ```java
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.tool.annotation.Tool;
