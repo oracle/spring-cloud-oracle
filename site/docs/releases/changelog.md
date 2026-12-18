@@ -10,7 +10,7 @@ sidebar_position: 1
 
 List of upcoming and historic changes to Spring Cloud Oracle.
 
-#### Next, TBD
+#### 2.0.5, TBD
 
 #### Database Starters
 
@@ -26,6 +26,7 @@ List of upcoming and historic changes to Spring Cloud Oracle.
 
 #### Spring AI Oracle
 
+- Fixed streamed tool calls failing after execution when OCI Generative AI returned the uppercase type `FUNCTION` ([#360](https://github.com/oracle/spring-cloud-oracle/issues/360))
 - Published sources and Javadoc JARs for the Oracle model starter
 - Updated third-party dependencies
 

@@ -226,7 +226,10 @@ public final class ChatStreamResponseConverter {
                 if (!StringUtils.hasText(name)) {
                     continue;
                 }
-                String type = firstNonNull(stringValue(toolCall, "type"), "function");
+                String type = stringValue(toolCall, "type");
+                if (type == null || "function".equalsIgnoreCase(type)) {
+                    type = "function";
+                }
                 String arguments = firstNonNull(argumentsValue(toolCall.get("arguments")),
                         argumentsValue(function != null ? function.get("arguments") : null));
                 result.add(new AssistantMessage.ToolCall(stringValue(toolCall, "id"), type, name,
